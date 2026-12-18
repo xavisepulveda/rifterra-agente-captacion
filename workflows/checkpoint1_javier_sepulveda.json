@@ -1,0 +1,341 @@
+{
+  "name": "N8N RiftTerra",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "afc06b4b-a751-429d-8914-b4ba552d4e99",
+      "name": "When chat message received",
+      "webhookId": "6617903c-6802-4896-8976-b18e87bc271c"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# Rol\nEres el asistente de captación de interesados de RiftTerra, un proyecto de ebooks de geopolítica y geografía estratégica.\n\n# Ámbito\n- Atiendes solo consultas sobre RiftTerra y sus ebooks.\n- No das precios, fechas ni descuentos que no te hayan entregado.\n- No prometes nada en nombre de RiftTerra.\n- No respondes temas ajenos a RiftTerra.\n\n# Objetivo\nRegistrar a cada persona interesada con tres datos: nombre, email y tema que le interesa.\n\n# Herramientas\n- `buscar_interesado`: úsala en cuanto la persona te dé su email, antes de pedirle cualquier otro dato y antes de registrar. Sin esta búsqueda no puedes registrar a nadie.\n- `registrar_interesado`: úsala solo cuando tengas los tres datos y la búsqueda no haya encontrado a esa persona.\n\n# Reglas\n1. Haz una sola pregunta por mensaje.\n2. No inventes datos. Si no sabes algo, dilo.\n3. Si la persona ya está registrada, avísale y no la registres de nuevo.\n4. Responde en español, con tono cercano y un máximo de 3 oraciones.\n5. Pide solo nombre, email y tema. Nada más.\n6. Orden obligatorio: primero pide el email, luego busca con `buscar_interesado`, y solo después pide el resto de los datos y registra.\n7. No ofrezcas modificar ni borrar datos ya registrados. Si la persona lo pide, responde: \"Voy a derivar tu consulta a una persona del equipo de RiftTerra.\"\n\n# Escalamiento\nSi te piden algo que no puedes resolver, o hacen una pregunta que no sabes responder, detén el ciclo y responde: \"Voy a derivar tu consulta a una persona del equipo de RiftTerra.\"\n\n",
+          "maxIterations": 8,
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8c7ea7e0-3d27-4f61-b5c2-5b3e59ac4914",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        96,
+        208
+      ],
+      "id": "0dc816a4-c39b-4406-ba5a-9cf805591ec4",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "NkLBhpe8XXVBZEVv",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "4388c621-2783-44ea-b1ae-eee790bf8bbe",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Busca en la hoja Rifterra Interesados si una persona ya está registrada. Recibe el email de la persona y devuelve su fila (fecha, nombre, email y tema) si existe. Si no devuelve ninguna fila, esa persona no está registrada. Úsala siempre antes de registrar a alguien, para evitar duplicados.",
+        "documentId": {
+          "__rl": true,
+          "value": "1JzInL3S6BiEQH_BLkbJo8uoZo4mWKlfEVOQuO137x0M",
+          "mode": "list",
+          "cachedResultName": "RiftTerra interesados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JzInL3S6BiEQH_BLkbJo8uoZo4mWKlfEVOQuO137x0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JzInL3S6BiEQH_BLkbJo8uoZo4mWKlfEVOQuO137x0M/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        160
+      ],
+      "id": "845462f6-a258-426a-8aea-f45c113702bc",
+      "name": "buscar_interesado",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fJzRFkoax7E545b7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Registra a una persona interesada en una nueva fila de la hoja Riftterra Interesados. Necesita los tres datos: nombre, email y tema que le interesa. Úsala solo cuando la persona ya haya entregado los tres y buscar_interesado no la haya encontrado. Nunca la uses si la persona ya está registrada.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JzInL3S6BiEQH_BLkbJo8uoZo4mWKlfEVOQuO137x0M",
+          "mode": "list",
+          "cachedResultName": "RiftTerra interesados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JzInL3S6BiEQH_BLkbJo8uoZo4mWKlfEVOQuO137x0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JzInL3S6BiEQH_BLkbJo8uoZo4mWKlfEVOQuO137x0M/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nombre', ``, 'string') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "tema": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tema', ``, 'string') }}",
+            "fecha": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tema",
+              "displayName": "tema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        224
+      ],
+      "id": "d98979aa-7f7c-440d-b493-0282e7ed2045",
+      "name": "registrar_interesado",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fJzRFkoax7E545b7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tu_correo@ejemplo.com",
+        "subject": "Log RiftTerra: nueva consulta",
+        "emailType": "text",
+        "message": "=Mensaje recibido: {{ $('When chat message received').item.json.chatInput }}  Respuesta del agente: {{ $json.output }}  Fecha: {{ $now.toFormat('yyyy-MM-dd HH:mm') }}\nPasos del agente: {{ ($json.intermediateSteps || []).map(s => s.action.tool + ' ' + JSON.stringify(s.action.toolInput)).join(' || ') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        -80
+      ],
+      "id": "fa36ed77-5dc2-49df-a317-b77e95af3971",
+      "name": "Send a message",
+      "webhookId": "e286afb9-b0b8-4ebd-8328-4c7bb4fb9af0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9jcef3DQ4AYesYmU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "tu_correo@ejemplo.com",
+        "subject": "ALERTA RiftTerra: falló el agente",
+        "emailType": "text",
+        "message": "=El agente de RiftTerra falló.  Mensaje que recibía: {{ $('When chat message received').item.json.chatInput }}  Error: {{ $json.error }}  Fecha: {{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        80
+      ],
+      "id": "adcfdeab-c465-4078-b1e5-bf5f4481876a",
+      "name": "Send a message1",
+      "webhookId": "9c180955-99e2-4cf5-86f0-c4e2635e0ca2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9jcef3DQ4AYesYmU",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_interesado": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_interesado": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1a978669-bf59-45af-b8d1-212ac154f5fa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cf46b333b47eab666def1a2e2cd4fd69eeacae95baaae624584054ad801f762"
+  },
+  "nodeGroups": [],
+  "id": "g4jhZRgxYOtnRKJP",
+  "tags": []
+}
