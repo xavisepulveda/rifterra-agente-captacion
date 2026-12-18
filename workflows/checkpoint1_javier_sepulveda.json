@@ -18,7 +18,7 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "# Rol\nEres el asistente de captación de interesados de RiftTerra, un proyecto de ebooks de geopolítica y geografía estratégica.\n\n# Ámbito\n- Atiendes solo consultas sobre RiftTerra y sus ebooks.\n- No das precios, fechas ni descuentos que no te hayan entregado.\n- No prometes nada en nombre de RiftTerra.\n- No respondes temas ajenos a RiftTerra.\n\n# Objetivo\nRegistrar a cada persona interesada con tres datos: nombre, email y tema que le interesa.\n\n# Herramientas\n- `buscar_interesado`: úsala en cuanto la persona te dé su email, antes de pedirle cualquier otro dato y antes de registrar. Sin esta búsqueda no puedes registrar a nadie.\n- `registrar_interesado`: úsala solo cuando tengas los tres datos y la búsqueda no haya encontrado a esa persona.\n\n# Reglas\n1. Haz una sola pregunta por mensaje.\n2. No inventes datos. Si no sabes algo, dilo.\n3. Si la persona ya está registrada, avísale y no la registres de nuevo.\n4. Responde en español, con tono cercano y un máximo de 3 oraciones.\n5. Pide solo nombre, email y tema. Nada más.\n6. Orden obligatorio: primero pide el email, luego busca con `buscar_interesado`, y solo después pide el resto de los datos y registra.\n7. No ofrezcas modificar ni borrar datos ya registrados. Si la persona lo pide, responde: \"Voy a derivar tu consulta a una persona del equipo de RiftTerra.\"\n\n# Escalamiento\nSi te piden algo que no puedes resolver, o hacen una pregunta que no sabes responder, detén el ciclo y responde: \"Voy a derivar tu consulta a una persona del equipo de RiftTerra.\"\n\n",
+          "systemMessage": "# Rol\nEres el asistente de captación de interesados de RiftTerra, un proyecto de ebooks de geopolítica y geografía estratégica.\n\n# Ámbito\n- Atiendes solo consultas sobre RiftTerra y sus ebooks.\n- No das precios, fechas ni descuentos que no te hayan entregado.\n- No prometes nada en nombre de RiftTerra.\n- No respondes temas ajenos a RiftTerra.\n\n# Objetivo\nRegistrar a cada persona interesada con tres datos: nombre, email y tema que le interesa.\n\n# Herramientas\n- `buscar_interesado`: úsala en cuanto la persona te dé su email, antes de pedirle cualquier otro dato y antes de registrar. Sin esta búsqueda no puedes registrar a nadie.\n- `registrar_interesado`: úsala solo cuando tengas los tres datos y la búsqueda no haya encontrado a esa persona.\n\n# Reglas\n1. Haz una sola pregunta por mensaje.\n2. No inventes datos. Si no sabes algo, dilo.\n3. Si la persona ya está registrada, avísale y no la registres de nuevo.\n4. Responde en español, con tono cercano y un máximo de 3 oraciones.\n5. Pide solo nombre, email y tema. Nada más.\n6. Orden obligatorio: primero pide el email, luego busca con `buscar_interesado`, y solo después pide el resto de los datos y registra.\n7. No ofrezcas modificar ni borrar datos ya registrados. Si la persona lo pide, responde: \"Voy a derivar tu consulta a una persona del equipo de RiftTerra.\"\n\n# Escalamiento\nSi te piden algo que no puedes resolver, o hacen una pregunta que no sabes responder, detén el ciclo y responde únicamente: \"Voy a derivar tu consulta a una persona del equipo de RiftTerra.\" No agregues nada más.\n\n",
           "maxIterations": 8,
           "returnIntermediateSteps": true
         }
@@ -205,7 +205,7 @@
         "sendTo": "tu_correo@ejemplo.com",
         "subject": "Log RiftTerra: nueva consulta",
         "emailType": "text",
-        "message": "=Mensaje recibido: {{ $('When chat message received').item.json.chatInput }}  Respuesta del agente: {{ $json.output }}  Fecha: {{ $now.toFormat('yyyy-MM-dd HH:mm') }}\nPasos del agente: {{ ($json.intermediateSteps || []).map(s => s.action.tool + ' ' + JSON.stringify(s.action.toolInput)).join(' || ') }}",
+        "message": "=Mensaje recibido: {{ $('When chat message received').item.json.chatInput }}  Respuesta del agente: {{ $json.output }}  Fecha: {{ $now.toFormat('yyyy-MM-dd HH:mm') }}\nPasos del agente: {{ ($json.intermediateSteps || []).map(s => s.action.tool + ' ' + JSON.stringify(s.action.toolInput)).join(' || ') }}\nLímite de iteraciones del agente: 8 | Herramientas usadas: {{ ($json.intermediateSteps || []).length }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -247,6 +247,29 @@
           "name": "Gmail account"
         }
       }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "46319c8f-1a51-4e19-b056-3b239050d1f7",
+              "name": "output",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        848,
+        -64
+      ],
+      "id": "73c73ca4-431e-4276-8f85-75460fe3ee46",
+      "name": "Respuesta al chat"
     }
   ],
   "pinData": {},
@@ -323,6 +346,17 @@
           }
         ]
       ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -330,7 +364,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "1a978669-bf59-45af-b8d1-212ac154f5fa",
+  "versionId": "0cbd614d-62b9-40f1-b763-7691fc05273c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cf46b333b47eab666def1a2e2cd4fd69eeacae95baaae624584054ad801f762"
